@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Customer;
+
+class CustomerController extends Controller
+{
+    // Display all customers
+    public function index()
+    {
+        $customers = Customer::all();
+
+        return view('customers.index', compact('customers'));
+    }
+
+    // Show the Add Customer form
+    public function create()
+    {
+        return view('customers.create');
+    }
+
+    // Save a new customer
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+        ]);
+
+        Customer::create($validated);
+
+        return redirect()->route('customers.index')
+            ->with('success', 'Customer added successfully!');
+    }
+
+
+    // Show the Edit Customer form
+    public function edit($id)
+    {
+        $customer = Customer::findOrFail($id);
+
+        return view('customers.edit', compact('customer'));
+    }
+
+    // Update customer information
+    public function update(Request $request, $id)
+    {
+        $customer = Customer::findOrFail($id);
+
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+        ]);
+
+        $customer->update($validated);
+
+        return redirect()->route('customers.index')
+            ->with('success', 'Customer updated successfully!');
+    }
+
+
+    // Delete a customer
+    public function destroy($id)
+    {
+        $customer = Customer::findOrFail($id);
+
+        $customer->delete();
+
+        return redirect()->route('customers.index')
+            ->with('success', 'Customer deleted successfully!');
+    }
+
+
+}
+
+
