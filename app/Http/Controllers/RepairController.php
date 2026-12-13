@@ -8,15 +8,40 @@ use Illuminate\Http\Request;
 
 class RepairController extends Controller
 {
-    // Display all repair records
-    public function index()
+    // Display and filter repair records
+    public function index(Request $request)
     {
-        $repairs = Repair::with('customer')->get();
+        $query = Repair::with('customer');
+
+        // Filter by repair status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Search customer name, brand, or model
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('brand', 'like', "%{$search}%")
+                    ->orWhere('model', 'like', "%{$search}%")
+                    ->orWhereHas('customer', function ($customerQuery) use ($search) {
+                        $customerQuery->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Filter by device type
+        if ($request->filled('device_type')) {
+            $query->where('device_type', $request->device_type);
+        }
+
+        $repairs = $query->latest()->get();
 
         return view('repairs.index', compact('repairs'));
     }
 
-    // Show the Add Repair form
     public function create()
     {
         $customers = Customer::all();
@@ -24,17 +49,14 @@ class RepairController extends Controller
         return view('repairs.create', compact('customers'));
     }
 
-    // Show the Edit Repair form
     public function edit($id)
     {
         $repair = Repair::findOrFail($id);
-
         $customers = Customer::all();
 
         return view('repairs.edit', compact('repair', 'customers'));
     }
 
-    // Update repair information
     public function update(Request $request, $id)
     {
         $repair = Repair::findOrFail($id);
@@ -55,7 +77,6 @@ class RepairController extends Controller
             ->with('success', 'Repair record updated successfully!');
     }
 
-    // Save a new repair record
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -73,7 +94,6 @@ class RepairController extends Controller
             ->with('success', 'Repair record added successfully!');
     }
 
-    // Delete a repair record
     public function destroy($id)
     {
         $repair = Repair::findOrFail($id);

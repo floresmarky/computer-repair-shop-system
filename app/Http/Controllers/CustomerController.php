@@ -7,10 +7,23 @@ use App\Models\Customer;
 
 class CustomerController extends Controller
 {
-    // Display all customers
-    public function index()
+    // Display and search customers
+    public function index(Request $request)
     {
-        $customers = Customer::all();
+        $query = Customer::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'like', "%{$search}%")
+                    ->orWhere('last_name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $customers = $query->latest()->get();
 
         return view('customers.index', compact('customers'));
     }
@@ -37,7 +50,6 @@ class CustomerController extends Controller
         return redirect()->route('customers.index')
             ->with('success', 'Customer added successfully!');
     }
-
 
     // Show the Edit Customer form
     public function edit($id)
@@ -66,7 +78,6 @@ class CustomerController extends Controller
             ->with('success', 'Customer updated successfully!');
     }
 
-
     // Delete a customer
     public function destroy($id)
     {
@@ -77,8 +88,4 @@ class CustomerController extends Controller
         return redirect()->route('customers.index')
             ->with('success', 'Customer deleted successfully!');
     }
-
-
 }
-
-

@@ -8,10 +8,47 @@ use Illuminate\Http\Request;
 
 class BillingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $repairs = Repair::with(['customer', 'services', 'parts', 'billing'])
-            ->get();
+            ->get()
+            ->filter(function ($repair) use ($request) {
+
+                $total = $repair->services->sum('cost')
+                    + $repair->parts->sum(function ($part) {
+                        return $part->quantity * $part->unit_price;
+                    });
+
+                $paid = $repair->billing->amount_paid ?? 0;
+
+                $status = !$repair->billing || $paid == 0
+                    ? 'Pending'
+                    : ($paid >= $total ? 'Paid' : 'Partially Paid');
+
+                // Search by customer name or device
+                if ($request->filled('search')) {
+                    $search = $request->search;
+
+                    $customerName = $repair->customer->first_name . ' '
+                        . $repair->customer->last_name;
+
+                    $matchesSearch =
+                        stripos($customerName, $search) !== false ||
+                        stripos($repair->device_type, $search) !== false;
+
+                    if (!$matchesSearch) {
+                        return false;
+                    }
+                }
+
+                // Filter by payment status
+                if ($request->filled('status') && $status !== $request->status) {
+                    return false;
+                }
+
+                return true;
+            })
+            ->values();
 
         return view('billings.index', compact('repairs'));
     }
@@ -20,11 +57,6 @@ class BillingController extends Controller
     {
         $repair = Repair::with(['services', 'parts', 'billing'])
             ->findOrFail($repairId);
-
-        $total = $repair->services->sum('cost')
-            + $repair->parts->sum(function ($part) {
-                return $part->quantity * $part->unit_price;
-            });
 
         if ($repair->billing) {
             return redirect()->route('billings.index')
@@ -78,4 +110,3 @@ class BillingController extends Controller
             ->with('success', 'Payment recorded successfully!');
     }
 }
-

@@ -15,8 +15,65 @@
     </div>
 @endif
 
+<div class="card" style="margin-bottom:20px;">
+
+    <form method="GET"
+          action="{{ route('billings.index') }}"
+          style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;">
+
+        <div style="flex:1;min-width:200px;">
+            <label for="search" style="display:block;margin-bottom:6px;">
+                Search Customer or Device
+            </label>
+
+            <input type="text"
+                   id="search"
+                   name="search"
+                   value="{{ request('search') }}"
+                   placeholder="Enter customer name or device..."
+                   style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;box-sizing:border-box;">
+        </div>
+
+        <div style="flex:1;min-width:180px;">
+            <label for="status" style="display:block;margin-bottom:6px;">
+                Payment Status
+            </label>
+
+            <select name="status"
+                    id="status"
+                    style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;">
+
+                <option value="">All Payment Statuses</option>
+                <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
+                <option value="Partially Paid" {{ request('status') == 'Partially Paid' ? 'selected' : '' }}>Partially Paid</option>
+                <option value="Paid" {{ request('status') == 'Paid' ? 'selected' : '' }}>Paid</option>
+
+            </select>
+        </div>
+
+        <button type="submit"
+                class="primary-button pc-button"
+                style="border:none;cursor:pointer;padding:10px 18px;">
+            Apply Filters
+        </button>
+
+        <a href="{{ route('billings.index') }}"
+           class="pc-button"
+           style="text-decoration:none;background:#6b7280;color:white;padding:10px 18px;border-radius:5px;">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<p style="color:#6b7280;margin-bottom:12px;">
+    Showing {{ $repairs->count() }} billing record(s).
+</p>
+
 <div class="card">
     <div style="overflow-x:auto;">
+
         <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
 
             <thead>
@@ -33,6 +90,7 @@
             </thead>
 
             <tbody>
+
                 @forelse($repairs as $repair)
 
                     @php
@@ -77,6 +135,7 @@
                         </td>
 
                         <td style="padding:12px;">
+
                             @if($status == 'Paid')
                                 <span style="background:#dcfce7;color:#166534;padding:5px 9px;border-radius:12px;font-size:12px;font-weight:bold;">
                                     Paid
@@ -90,36 +149,47 @@
                                     Pending
                                 </span>
                             @endif
+
                         </td>
 
                         <td style="padding:12px;">
+
                             @if($repair->billing)
+
                                 <a href="{{ route('billings.edit', $repair->billing->id) }}"
                                    class="pc-button"
-                                   style="width:110px;height:34px;box-sizing:border-box;background:#f59e0b;color:white;border-radius:5px;text-decoration:none;font-size:13px;">
+                                   style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:34px;box-sizing:border-box;background:#f59e0b;color:white;border-radius:5px;text-decoration:none;font-size:13px;">
                                     Record Payment
                                 </a>
+
                             @else
+
                                 <a href="{{ route('billings.create', $repair->id) }}"
                                    class="primary-button pc-button"
-                                   style="width:110px;height:34px;box-sizing:border-box;text-decoration:none;font-size:13px;">
+                                   style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:34px;box-sizing:border-box;text-decoration:none;font-size:13px;">
                                     Create Bill
                                 </a>
+
                             @endif
+
                         </td>
 
                     </tr>
 
                 @empty
+
                     <tr>
                         <td colspan="8" style="padding:20px;text-align:center;color:#6b7280;">
-                            No repairs found.
+                            No billing records found.
                         </td>
                     </tr>
+
                 @endforelse
 
             </tbody>
+
         </table>
+
     </div>
 </div>
 

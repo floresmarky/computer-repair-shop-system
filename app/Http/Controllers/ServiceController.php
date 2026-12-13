@@ -8,10 +8,26 @@ use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    // Display all service records
-    public function index()
+    // Display and filter service records
+    public function index(Request $request)
     {
-        $services = Service::with('repair.customer')->get();
+        $query = Service::with('repair.customer');
+
+        // Search by service name
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where('service_name', 'like', "%{$search}%");
+        }
+
+        // Filter by associated repair status
+        if ($request->filled('status')) {
+            $query->whereHas('repair', function ($q) use ($request) {
+                $q->where('status', $request->status);
+            });
+        }
+
+        $services = $query->latest()->get();
 
         return view('services.index', compact('services'));
     }

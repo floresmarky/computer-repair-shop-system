@@ -8,9 +8,25 @@ use Illuminate\Http\Request;
 
 class PartController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $parts = Part::with('repair.customer')->get();
+        $query = Part::with('repair.customer');
+
+        // Search by part name
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where('part_name', 'like', "%{$search}%");
+        }
+
+        // Filter by repair status
+        if ($request->filled('status')) {
+            $query->whereHas('repair', function ($q) use ($request) {
+                $q->where('status', $request->status);
+            });
+        }
+
+        $parts = $query->latest()->get();
 
         return view('parts.index', compact('parts'));
     }
