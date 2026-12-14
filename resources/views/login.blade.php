@@ -106,7 +106,7 @@
             font-weight: 600;
         }
 
-        input {
+        input:not([type="checkbox"]) {
             width: 100%;
             height: 46px;
             padding: 0 13px;
@@ -130,6 +130,25 @@
 
         input.is-invalid {
             border-color: #dc2626;
+        }
+
+        .show-password {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 12px;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        .show-password input {
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
         }
 
         button {
@@ -237,6 +256,15 @@
                     autocomplete="current-password"
                     required
                 >
+
+                <label class="show-password" for="showPassword">
+                    <input
+                        type="checkbox"
+                        id="showPassword"
+                        onclick="togglePassword()"
+                    >
+                    Show Password
+                </label>
             </div>
 
             <button type="submit">Sign In</button>
@@ -247,6 +275,15 @@
         </div>
 
     </div>
+
+    <script>
+        function togglePassword() {
+            const password = document.getElementById('password');
+            const checkbox = document.getElementById('showPassword');
+
+            password.type = checkbox.checked ? 'text' : 'password';
+        }
+    </script>
 
 </body>
 </html>
